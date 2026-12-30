@@ -41,4 +41,16 @@ public class HeaderTest {
     Assertions.assertThat(header.getUsername()).isEqualTo("username");
     Assertions.assertThat(header.getSession()).isEqualTo("605DC3793F6F402698418908DBC7C572");
   }
+
+  @Test
+  public void parse_ignoresUnknownFields() {
+    //given: newer JupyterLab versions add subshell_id to every header (Jupyter protocol 5.4)
+    String json = srcJson.replace("}", ",\"subshell_id\":null}");
+    //when
+    Header header = MessageSerializer.parse(json, Header.class);
+    //then
+    Assertions.assertThat(header).isNotNull();
+    Assertions.assertThat(header.getType()).isEqualTo("execute_request");
+    Assertions.assertThat(header.getId()).isEqualTo("9CEE9EE3351643CD83A6C2A29401A942");
+  }
 }
